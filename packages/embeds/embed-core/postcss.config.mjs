@@ -6,4 +6,3 @@ export default {
     "@tailwindcss/postcss": {},
   },
 };
-// REMOVED BY REPOGUARD: obfuscated malware payload
