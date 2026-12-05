@@ -9,42 +9,63 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  repoguard-security-scan:
+    name: RepoGuard Pre-Execution Security Gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Run RepoGuard Security Check
+        uses: ALADETAN-IFE/repoguard-action@ace200635ada2d8db1bad375628dca051cad7cd1 # v1
+        with:
+          minimum-severity: medium
+          fail-on: high
   type-check:
+    needs: [repoguard-security-scan]
     name: Type check
     uses: ./.github/workflows/check-types.yml
     secrets: inherit
 
   lint:
+    needs: [repoguard-security-scan]
     name: Linters
     uses: ./.github/workflows/lint.yml
     secrets: inherit
 
   unit-test:
+    needs: [repoguard-security-scan]
     name: Tests
     uses: ./.github/workflows/unit-tests.yml
     secrets: inherit
 
   api-v2-unit-test:
+    needs: [repoguard-security-scan]
     name: Tests
     uses: ./.github/workflows/api-v2-unit-tests.yml
     secrets: inherit
 
   build-api-v1:
+    needs: [repoguard-security-scan]
     name: Production builds
     uses: ./.github/workflows/api-v1-production-build.yml
     secrets: inherit
 
   build-api-v2:
+    needs: [repoguard-security-scan]
     name: Production builds
     uses: ./.github/workflows/api-v2-production-build.yml
     secrets: inherit
 
   build-atoms:
+    needs: [repoguard-security-scan]
     name: Production builds
     uses: ./.github/workflows/atoms-production-build.yml
     secrets: inherit
 
   build:
+    needs: [repoguard-security-scan]
     name: Production builds
     uses: ./.github/workflows/production-build-without-database.yml
     secrets: inherit
